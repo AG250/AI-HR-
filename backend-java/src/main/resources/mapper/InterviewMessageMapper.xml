@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dfl.aihrsystem.mapper.InterviewMessageMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into interview_messages (session_id, question_id, role, content, created_at, message_type, extra_data)
+        values (#{sessionId}, #{questionId}, #{role}, #{content}, #{createdAt}, #{messageType}, #{extraData})
+    </insert>
+
+    <select id="selectBySessionId" resultType="com.dfl.aihrsystem.entity.InterviewMessage">
+        select * from interview_messages where session_id = #{sessionId} order by created_at asc
+    </select>
+
+    <delete id="deleteBySessionId">
+        DELETE FROM interview_messages WHERE session_id = #{sessionId}
+    </delete>
+
+</mapper>

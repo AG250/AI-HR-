@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dfl.aihrsystem.mapper.InterviewResumeAnalysisMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into interview_resume_analysis (analysis_json, created_at, resume_id)
+        values (#{analysisJson}, #{createdAt}, #{resumeId})
+    </insert>
+
+    <select id="selectById" resultType="com.dfl.aihrsystem.entity.InterviewResumeAnalysis">
+        select * from interview_resume_analysis where id = #{id}
+    </select>
+
+    <update id="update">
+        UPDATE interview_resume_analysis
+        <set>
+            <if test="analysisJson != null">
+                analysis_json = #{analysisJson},
+            </if>
+            <if test="resumeId != null">
+                resume_id = #{resumeId},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <update id="updateByResumeId">
+        UPDATE interview_resume_analysis
+        <set>
+            <if test="analysisJson != null">
+                analysis_json = #{analysisJson},
+            </if>
+        </set>
+        WHERE resume_id = #{resumeId}
+    </update>
+
+    <select id="isExistByResumeId" resultType="java.lang.Integer">
+        select count(*) from interview_resume_analysis  where resume_id = #{resumeId}
+    </select>
+    <select id="selectByResumeId" resultType="com.dfl.aihrsystem.entity.InterviewResumeAnalysis">
+        select * from interview_resume_analysis where resume_id = #{resumeId} order by created_at desc limit 1
+    </select>
+
+    <delete id="deleteBySessionId">
+        DELETE FROM interview_resume_analysis
+        WHERE id IN (
+            SELECT resume_analysis_id
+            FROM interview_sessions
+            WHERE id = #{sessionId}
+        )
+    </delete>
+
+</mapper>

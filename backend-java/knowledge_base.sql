@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS knowledge_base (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    file_hash VARCHAR(64) NOT NULL UNIQUE COMMENT '文件SHA-256哈希值',
+    name VARCHAR(255) NOT NULL COMMENT '知识库名称',
+    category VARCHAR(100) NOT NULL DEFAULT 'default' COMMENT '分类/分组',
+    original_filename VARCHAR(255) NOT NULL COMMENT '原始文件名',
+    file_size BIGINT NOT NULL COMMENT '文件大小（字节）',
+    content_type VARCHAR(100) COMMENT '文件类型',
+    storage_key VARCHAR(255) NOT NULL COMMENT 'RustFS存储的文件Key',
+    storage_url VARCHAR(500) COMMENT 'RustFS存储的文件URL',
+    uploaded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间',
+    last_accessed_at DATETIME COMMENT '最后访问时间',
+    access_count INT NOT NULL DEFAULT 0 COMMENT '访问次数',
+    question_count INT NOT NULL DEFAULT 0 COMMENT '问题数量',
+    vector_status VARCHAR(50) NOT NULL DEFAULT 'PENDING' COMMENT '向量化状态',
+    vector_error TEXT COMMENT '向量化错误信息',
+    chunk_count INT NOT NULL DEFAULT 0 COMMENT '向量分块数量',
+    INDEX idx_file_hash (file_hash),
+    INDEX idx_category (category),
+    INDEX idx_vector_status (vector_status),
+    INDEX idx_uploaded_at (uploaded_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='知识库表';

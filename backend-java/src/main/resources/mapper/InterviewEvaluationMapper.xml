@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dfl.aihrsystem.mapper.InterviewEvaluationMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into interview_evaluations (session_id, question_id, question, answer, score, feedback, created_at, project_experience, skill_match, content_completeness, structure_clarity, expression_professional, message_id)
+        values (#{sessionId}, #{questionId}, #{question}, #{answer}, #{score}, #{feedback}, #{createdAt}, #{projectExperience}, #{skillMatch}, #{contentCompleteness}, #{structureClarity}, #{expressionProfessional}, #{messageId})
+    </insert>
+
+    <select id="selectBySessionId" resultType="com.dfl.aihrsystem.entity.InterviewEvaluation">
+        select * from interview_evaluations where session_id = #{sessionId} order by created_at asc
+    </select>
+
+    <delete id="deleteBySessionId">
+        DELETE FROM interview_evaluations WHERE session_id = #{sessionId}
+    </delete>
+
+    <select id="selectByQuestionId" resultType="com.dfl.aihrsystem.entity.InterviewEvaluation">
+        select * from interview_evaluations where question_id = #{questionId}
+    </select>
+
+</mapper>

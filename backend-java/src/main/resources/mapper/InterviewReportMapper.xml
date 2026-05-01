@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dfl.aihrsystem.mapper.InterviewReportMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into interview_reports (session_id, summary, strengths, weaknesses, report_file_url, created_at, suggestions)
+        values (#{sessionId}, #{summary}, #{strengths}, #{weaknesses}, #{reportFileUrl}, #{createdAt}, #{suggestions})
+    </insert>
+
+    <select id="selectBySessionId" resultType="com.dfl.aihrsystem.entity.InterviewReport">
+        select * from interview_reports where session_id = #{sessionId}
+    </select>
+
+    <delete id="deleteBySessionId">
+        DELETE FROM interview_reports WHERE session_id = #{sessionId}
+    </delete>
+
+</mapper>

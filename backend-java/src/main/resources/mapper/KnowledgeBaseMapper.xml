@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dfl.aihrsystem.mapper.KnowledgeBaseMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into knowledge_bases (file_hash, name, category, original_filename, file_size, content_type, storage_key, storage_url, uploaded_at, last_accessed_at, access_count, question_count, vector_status, vector_error, chunk_count)
+        values (#{fileHash}, #{name}, #{category}, #{originalFilename}, #{fileSize}, #{contentType}, #{storageKey}, #{storageUrl}, #{uploadedAt}, #{lastAccessedAt}, #{accessCount}, #{questionCount}, #{vectorStatus}, #{vectorError}, #{chunkCount})
+    </insert>
+
+    <select id="selectById" resultType="com.dfl.aihrsystem.entity.KnowledgeBaseEntity">
+        select * from knowledge_bases where id = #{id}
+    </select>
+
+    <select id="selectByFileHash" resultType="com.dfl.aihrsystem.entity.KnowledgeBaseEntity">
+        select * from knowledge_bases where file_hash = #{fileHash} limit 1
+    </select>
+
+    <update id="update" parameterType="com.dfl.aihrsystem.entity.KnowledgeBaseEntity">
+        update knowledge_bases
+        set name = #{name},
+            category = #{category},
+            vector_status = #{vectorStatus},
+            vector_error = #{vectorError},
+            chunk_count = #{chunkCount},
+            last_accessed_at = #{lastAccessedAt},
+            access_count = #{accessCount},
+            question_count = #{questionCount}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from knowledge_bases where id = #{id}
+    </delete>
+
+    <select id="selectList" resultType="com.dfl.aihrsystem.vo.KbSummaryVO">
+        select id, name, category, content_type, vector_status, uploaded_at, question_count
+        from knowledge_bases
+        <where>
+            <if test="dto.keyword != null and dto.keyword != ''">
+                and (name like concat('%', #{dto.keyword}, '%') or category like concat('%', #{dto.keyword}, '%'))
+            </if>
+            <if test="dto.category != null and dto.category != ''">
+                and category = #{dto.category}
+            </if>
+            <if test="dto.status != null and dto.status != ''">
+                and vector_status = #{dto.status}
+            </if>
+        </where>
+        order by uploaded_at desc
+        limit #{dto.size} offset #{dto.offset}
+    </select>
+
+    <select id="selectDetailById" resultType="com.dfl.aihrsystem.vo.KbDetailVO">
+        select id, name, category, content_type, vector_status, uploaded_at, question_count,
+               file_size, storage_url, chunk_count, vector_error, last_accessed_at
+        from knowledge_bases
+        where id = #{id}
+    </select>
+
+    <select id="countByQuery" resultType="java.lang.Integer">
+        select count(*) from knowledge_bases
+        <where>
+            <if test="dto.keyword != null and dto.keyword != ''">
+                and (name like concat('%', #{dto.keyword}, '%') or category like concat('%', #{dto.keyword}, '%'))
+            </if>
+            <if test="dto.category != null and dto.category != ''">
+                and category = #{dto.category}
+            </if>
+            <if test="dto.status != null and dto.status != ''">
+                and vector_status = #{dto.status}
+            </if>
+        </where>
+    </select>
+
+</mapper>

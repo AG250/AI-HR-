@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dfl.aihrsystem.mapper.InterviewSessionMapper">
+
+    <insert id="insert">
+        insert into interview_sessions (id, user_id, resume_id, resume_analysis_id, status, start_time, end_time, created_at, current_question_id)
+        values (#{id}, #{userId}, #{resumeId}, #{resumeAnalysisId}, #{status}, #{startTime}, #{endTime}, #{createdAt}, #{currentQuestionId})
+    </insert>
+
+    <select id="selectById" resultType="com.dfl.aihrsystem.entity.InterviewSession">
+        select * from interview_sessions where id = #{id}
+    </select>
+
+    <update id="update" parameterType="com.dfl.aihrsystem.entity.InterviewSession">
+        update interview_sessions
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="resumeId != null">resume_id = #{resumeId},</if>
+            <if test="resumeAnalysisId != null">resume_analysis_id = #{resumeAnalysisId},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="currentQuestionId != null">current_question_id = #{currentQuestionId},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="selectInterviewList" resultType="com.dfl.aihrsystem.vo.InterviewListItemVO">
+        SELECT 
+            s.id as session_id,
+            s.resume_id,
+            r.file_name as resume_name,
+            s.status,
+            s.start_time,
+            s.end_time,
+            s.created_at,
+            COUNT(DISTINCT q.id) as question_count,
+            COUNT(DISTINCT m.id) as answer_count,
+            AVG(e.score) as average_score
+        FROM interview_sessions s
+        LEFT JOIN resumes r ON s.resume_id = r.id
+        LEFT JOIN interview_questions q ON s.id = q.session_id
+        LEFT JOIN interview_messages m ON s.id = m.session_id AND m.role = 'USER'
+        LEFT JOIN interview_evaluations e ON s.id = e.session_id
+        <where>
+            <if test="userId != null">
+                AND s.user_id = #{userId}
+            </if>
+            <if test="status != null and status != ''">
+                AND s.status = #{status}
+            </if>
+            <if test="resumeId != null">
+                AND s.resume_id = #{resumeId}
+            </if>
+        </where>
+        GROUP BY s.id
+        ORDER BY s.created_at DESC
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM interview_sessions WHERE id = #{sessionId}
+    </delete>
+
+    <select id="selectInterviewStatistics" resultType="com.dfl.aihrsystem.vo.InterviewStatisticsVO">
+        SELECT 
+            COUNT(*) as total_interviews,
+            SUM(CASE WHEN s.status = 'COMPLETED' THEN 1 ELSE 0 END) as completed_interviews,
+            SUM(CASE WHEN s.status = 'IN_PROGRESS' THEN 1 ELSE 0 END) as in_progress_interviews,
+            SUM(CASE WHEN s.status = 'CREATED' THEN 1 ELSE 0 END) as created_interviews,
+            COUNT(DISTINCT q.id) as total_questions,
+            COUNT(DISTINCT m.id) as total_answers,
+            AVG(e.score) as average_score,
+            MAX(e.score) as highest_score,
+            MIN(e.score) as lowest_score
+        FROM interview_sessions s
+        LEFT JOIN interview_questions q ON s.id = q.session_id
+        LEFT JOIN interview_messages m ON s.id = m.session_id AND m.role = 'USER'
+        LEFT JOIN interview_evaluations e ON s.id = e.session_id
+        WHERE s.user_id = #{userId}
+    </select>
+
+</mapper>

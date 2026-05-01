@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dfl.aihrsystem.mapper.InterviewQuestionMapper">
+
+    <insert id="insertBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        insert into interview_questions (session_id, question_text, question_type, knowledge_point, parent_question_id, created_at, question_order, is_followup)
+        values
+        <foreach collection="questions" item="item" separator=",">
+            (#{item.sessionId}, #{item.questionText}, #{item.questionType}, #{item.knowledgePoint}, #{item.parentQuestionId}, #{item.createdAt}, #{item.questionOrder}, #{item.isFollowup})
+        </foreach>
+    </insert>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into interview_questions (session_id, question_text, question_type, knowledge_point, parent_question_id, created_at, question_order, is_followup)
+        values (#{sessionId}, #{questionText}, #{questionType}, #{knowledgePoint}, #{parentQuestionId}, #{createdAt}, #{questionOrder}, #{isFollowup})
+    </insert>
+
+    <select id="selectBySessionId" resultType="com.dfl.aihrsystem.entity.InterviewQuestion">
+        select *
+        from interview_questions
+        where session_id = #{sessionId}
+        order by question_order
+    </select>
+
+    <select id="selectById" resultType="com.dfl.aihrsystem.entity.InterviewQuestion">
+        select * from interview_questions where id = #{id}
+    </select>
+
+    <select id="selectNextMainQuestion" resultType="com.dfl.aihrsystem.entity.InterviewQuestion">
+        select *
+        from interview_questions
+        where session_id = #{sessionId}
+          and is_followup = 0
+          and id > #{id}
+        order by question_order asc
+        limit 1
+    </select>
+
+    <delete id="deleteBySessionId">
+        DELETE FROM interview_questions WHERE session_id = #{sessionId}
+    </delete>
+
+    <select id="countFollowupQuestions" resultType="int">
+        select count(*)
+        from interview_questions
+        where parent_question_id = #{parentQuestionId}
+    </select>
+
+</mapper>
